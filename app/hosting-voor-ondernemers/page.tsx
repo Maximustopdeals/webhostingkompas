@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
+import { PageHero } from "@/components/ui/PageHero";
+import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ButtonLink } from "@/components/ui/Button";
+import { CallToAction } from "@/components/ui/CallToAction";
+import { createMetadata } from "@/lib/metadata";
+import { siteConfig } from "@/lib/siteConfig";
+
+export const metadata: Metadata = createMetadata("Hosting voor ondernemers en zzp’ers", "Praktisch hostingadvies voor zakelijke websites: bereikbaarheid, zakelijke e-mail, beveiliging, ondersteuning en kosten.", "/hosting-voor-ondernemers/");
+
+export default function BusinessHostingPage() {
+  return (
+    <>
+      <PageHero title="Zakelijke hosting is meer dan online zijn." intro="Je website moet bereikbaar zijn, veilig omgaan met gegevens en passen bij je dagelijkse werk. Goede afspraken over beheer en support zijn daarbij net zo belangrijk als serverruimte." breadcrumbs={[{ name: "Hosting voor ondernemers" }]} />
+      <Container className="py-16 sm:py-24"><div className="grid gap-12 lg:grid-cols-12"><div className="lg:col-span-5"><SectionHeading label="Zakelijke prioriteiten" title="Wat kost een probleem jouw organisatie?" /></div><div className="lg:col-span-7"><p className="text-xl leading-9 text-ink">Een compacte bedrijfssite kan technisch eenvoudig zijn en toch commercieel belangrijk. Als aanvragen binnenkomen via je website, wil je storingen snel opmerken en weten wie actie onderneemt.</p><p className="mt-5 leading-7 text-muted">Bepaal daarom niet alleen wat je per maand wilt betalen, maar ook wat een dag zonder website of e-mail betekent. Die afweging helpt bij de keuze voor monitoring, back-ups, support en een eventuele managed dienst.</p></div></div></Container>
+      <section className="bg-white py-16 sm:py-24"><Container><SectionHeading label="Controlelijst" title="Zes afspraken om vooraf scherp te krijgen." /><div className="mt-10 grid gap-x-12 md:grid-cols-2">{[["Website en e-mail", "Weet welke diensten bij hetzelfde pakket horen en wat er gebeurt als je één van beide verhuist."],["Eigenaarschap", "Zorg dat domein, hosting en administratieve toegang op naam van je organisatie staan."],["Updates en accounts", "Leg vast wie updates uitvoert, wie toegang krijgt en hoe vertrekkende medewerkers worden afgemeld."],["Back-ups en herstel", "Controleer de bewaartermijn en test het terugzetten. Een aanwezig back-upicoon is geen bewijs van herstelbaarheid."],["Support en escalatie", "Noteer bereikbaarheid, contactkanalen en wat je doet bij een urgente storing buiten kantooruren."],["Kosten en groei", "Vergelijk reguliere tarieven en vraag welke stappen nodig zijn bij meer websites, verkeer of functionaliteit."]].map(([title,text]) => <div key={title} className="border-t border-line-strong py-6"><h3 className="font-heading text-xl font-semibold text-primary">{title}</h3><p className="mt-3 leading-7 text-muted">{text}</p></div>)}</div></Container></section>
+      <section className="py-16 sm:py-24"><Container><div className="grid gap-12 lg:grid-cols-12"><div className="lg:col-span-5"><SectionHeading label="Praktijkervaring" title="Hosting en webbouw horen bij elkaar." /></div><div className="lg:col-span-7"><p className="leading-7 text-muted">Bij WebBoost Partner wordt bij websiteprojecten ook gekeken naar het hostingfundament. Niet omdat iedere onderneming dezelfde provider nodig heeft, maar omdat servertechniek, beheer en websiteoptimalisatie elkaar beïnvloeden.</p><ul className="mt-6 border-t border-line-strong">{["Kan de website na een update snel worden hersteld?", "Is de omgeving geschikt voor de gekozen techniek?", "Zijn rollen tussen ondernemer, webbouwer en provider duidelijk?"].map(item => <li key={item} className="flex gap-3 border-b border-line py-4"><Check className="mt-1 size-5 shrink-0 text-accent-strong" aria-hidden="true" />{item}</li>)}</ul><div className="mt-7 flex flex-wrap gap-5"><ButtonLink href="/hosting-vanuit-de-praktijk/" variant="text">Lees onze praktijkaanpak</ButtonLink><ButtonLink href={siteConfig.ownerUrl} variant="text">Bekijk WebBoost Partner</ButtonLink></div></div></div></Container></section>
+      <section className="bg-blue-soft py-16 sm:py-20"><Container><div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between"><div><h2 className="font-heading text-3xl font-semibold tracking-[-0.04em] text-primary">Ga je verhuizen met je zakelijke website?</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Plan bestanden, databases, e-mail en DNS als één traject. Zeg de oude omgeving pas op nadat alles is getest.</p></div><Link href="/kennisbank/overstappen-van-hostingprovider/" className="inline-flex min-h-12 shrink-0 items-center gap-2 font-heading font-bold text-primary hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-accent">Bekijk het verhuisplan<ArrowRight className="size-5" aria-hidden="true" /></Link></div></Container></section>
+      <CallToAction />
+    </>
+  );
+}
