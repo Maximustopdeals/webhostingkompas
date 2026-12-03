@@ -26,20 +26,33 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+
   title: {
     default: "WebhostingKompas | De weg naar de juiste webhosting",
     template: "%s | WebhostingKompas",
   },
+
   description: siteConfig.description,
+
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.owner, url: siteConfig.ownerUrl }],
   creator: siteConfig.owner,
   publisher: siteConfig.name,
-  formatDetection: { email: false, address: false, telephone: false },
-  icons: { icon: "/favicon.svg" },
+
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+
+  icons: {
+    icon: "/favicon.svg",
+  },
+
   verification: {
     google: "_ZtxQaYJd3nD4pGcRuiCNTA7rwwH2g8EiH3UF4PAPpY",
   },
+
   openGraph: {
     type: "website",
     locale: "nl_NL",
@@ -53,7 +66,11 @@ export const metadata: Metadata = {
       },
     ],
   },
-  robots: { index: true, follow: true },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export const viewport: Viewport = {
@@ -63,7 +80,10 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-const GTM_ID = "GTM-XXXXXXX"; // ← vervang door jouw container-ID
+/**
+ * Echte GTM-container-ID van WebhostingKompas.
+ */
+const GTM_ID = "GTM-PFX2H5HH";
 
 export default function RootLayout({
   children,
@@ -72,11 +92,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl" className={`${inter.variable} ${manrope.variable}`}>
-      {/* GTM container — officiële positie: direct kind van <html>, vóór <body> */}
+      {/*
+        GTM container — direct kind van <html>, vóór <body>.
+        Dit is de positie die de officiële Next.js-documentatie
+        voorschrijft voor <GoogleTagManager>.
+      */}
       <GoogleTagManager gtmId={GTM_ID} />
 
       <body>
-        {/* Consent Mode v2 defaults — binnen <body>, als eerste script */}
+        {/*
+          Consent Mode v2 — defaults.
+          MOET als eerste script in de body draaien (beforeInteractive),
+          zodat GTM niet al zonder toestemming analytics-cookies plaatst.
+          De CookieBanner werkt deze status later bij via
+          gtag('consent', 'update', {...}) uit lib/analytics.ts.
+        */}
         <Script id="consent-default" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
