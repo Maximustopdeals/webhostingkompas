@@ -1,92 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-
-const GTM_ID = "GTM-PFX2H5HH";
-const CONSENT_KEY = "webhostingkompas-consent";
-const COOKIE_DOMAIN = "webhostingkompas.nl";
+import {
+  CONSENT_KEY,
+  removeAnalyticsCookies,
+  updateConsent,
+  type ConsentState,
+} from "@/lib/analytics";
 
 type ConsentChoice = "accepted" | "functional-only";
 
-declare global {
-  interface Window {
-    dataLayer: Array<Record<string, unknown> | IArguments>;
-    gtag?: (...args: unknown[]) => void;
-    __webhostingKompasGtmLoaded?: boolean;
-  }
-}
+const GRANTED: ConsentState = {
+  analytics_storage: "granted",
+  ad_storage: "granted",
+  ad_user_data: "granted",
+  ad_personalization: "granted",
+};
 
-function loadGoogleTagManager() {
-  if (
-    typeof window === "undefined" ||
-    window.__webhostingKompasGtmLoaded
-  ) {
-    return;
-  }
-
-  window.__webhostingKompasGtmLoaded = true;
-  window.dataLayer = window.dataLayer || [];
-
-  // Google Consent Mode: standaard staan optionele categorieën uit.
-  window.gtag = function (...args: unknown[]) {
-    window.dataLayer.push(arguments);
-  };
-
-  window.gtag("consent", "default", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-    functionality_storage: "granted",
-    security_storage: "granted",
-  });
-
-  // Analytics wordt pas toegestaan na de expliciete keuze.
-  window.gtag("consent", "update", {
-    analytics_storage: "granted",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-
-  // Start Google Tag Manager.
-  window.dataLayer.push({
-    "gtm.start": Date.now(),
-    event: "gtm.js",
-  });
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-
-  document.head.appendChild(script);
-}
-
-function removeAnalyticsCookies() {
-  if (typeof document === "undefined") {
-    return;
-  }
-
-  const cookieNames = document.cookie
-    .split(";")
-    .map((cookie) => cookie.trim().split("=")[0])
-    .filter((name) =>
-      /^(_ga($|_)|_gid$|_gat($|_)|_gac_)/.test(name)
-    );
-
-  const hostname = window.location.hostname;
-
-  for (const name of cookieNames) {
-    // Verwijder host-only cookies.
-    document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
-
-    // Verwijder cookies op het huidige domein.
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=${hostname}; SameSite=Lax`;
-
-    // Verwijder cookies op het hoofddomein en subdomeinen.
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${COOKIE_DOMAIN}; SameSite=Lax`;
-  }
-}
+const DENIED: ConsentState = {
+  analytics_storage: "denied",
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+};
 
 export default function CookieBanner() {
   const [consent, setConsent] = useState<ConsentChoice | null>(null);
@@ -95,20 +31,16 @@ export default function CookieBanner() {
 
   useEffect(() => {
     try {
-      const savedConsent = window.localStorage.getItem(CONSENT_KEY);
+      const saved = window.localStorage.getItem(CONSENT_KEY);
 
-      if (
-        savedConsent === "accepted" ||
-        savedConsent === "functional-only"
-      ) {
-        setConsent(savedConsent);
-
-        if (savedConsent === "accepted") {
-          loadGoogleTagManager();
-        }
+      if (saved === "accepted" || saved === "functional-only") {
+        setConsent(saved);
+        // Herstel de consent-status bij een volgend bezoek, zodat
+        // GTM niet voor altijd op de 'denied' defaults blijft staan.
+        updateConsent(saved === "accepted" ? GRANTED : DENIED);
       }
     } catch {
-      // Zonder leesbare opslag wordt geen eerdere toestemming aangenomen.
+      // Geen leesbare opslag — defaults blijven 'denied'.
     }
 
     setIsReady(true);
@@ -139,16 +71,14 @@ export default function CookieBanner() {
       setIsSettingsOpen(false);
 
       if (choice === "accepted") {
-        loadGoogleTagManager();
+        updateConsent(GRANTED);
         return;
       }
 
-      // Bij intrekken: verwijder toegankelijke GA-cookies.
+      // Intrekken: eerst status naar 'denied', dan GA-cookies wissen.
+      updateConsent(DENIED);
       if (consent === "accepted") {
         removeAnalyticsCookies();
-
-        // De herladen pagina start zonder GTM.
-        window.location.reload();
       }
     },
     [consent]
@@ -174,14 +104,9 @@ export default function CookieBanner() {
     >
       <div className="cookie-banner__content">
         <div className="cookie-banner__text">
-          <span className="cookie-banner__eyebrow">
-            Uw privacy
-          </span>
+          <span className="cookie-banner__eyebrow">Uw privacy</span>
 
-          <h2
-            id="cookie-banner-title"
-            className="cookie-banner__title"
-          >
+          <h2 id="cookie-banner-title" className="cookie-banner__title">
             Uw voorkeuren voor cookies
           </h2>
 
@@ -196,10 +121,7 @@ export default function CookieBanner() {
             later aanpassen.
           </p>
 
-          <a
-            className="cookie-banner__link"
-            href="/cookiebeleid/"
-          >
+          <a className="cookie-banner__link" href="/cookiebeleid/">
             Lees ons cookiebeleid
           </a>
         </div>
