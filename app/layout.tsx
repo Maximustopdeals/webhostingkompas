@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next"; 
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import Script from "next/script";
 import { GoogleTagManager } from "@next/third-parties/google";
@@ -26,33 +26,20 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-
   title: {
     default: "WebhostingKompas | De weg naar de juiste webhosting",
     template: "%s | WebhostingKompas",
   },
-
   description: siteConfig.description,
-
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.owner, url: siteConfig.ownerUrl }],
   creator: siteConfig.owner,
   publisher: siteConfig.name,
-
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-
-  icons: {
-    icon: "/favicon.svg",
-  },
-
+  formatDetection: { email: false, address: false, telephone: false },
+  icons: { icon: "/favicon.svg" },
   verification: {
     google: "_ZtxQaYJd3nD4pGcRuiCNTA7rwwH2g8EiH3UF4PAPpY",
   },
-
   openGraph: {
     type: "website",
     locale: "nl_NL",
@@ -66,11 +53,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -80,11 +63,7 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-/**
- * Vervang dit door jouw eigen GTM-container-ID.
- * Je vindt hem in de GTM-interface rechtsboven (formaat: GTM-XXXXXXX).
- */
-const GTM_ID = "GTM-XXXXXXX";
+const GTM_ID = "GTM-XXXXXXX"; // ← vervang door jouw container-ID
 
 export default function RootLayout({
   children,
@@ -93,28 +72,25 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl" className={`${inter.variable} ${manrope.variable}`}>
-      {/*
-        Consent Mode v2 — defaults.
-        MOET vóór GTM draaien (beforeInteractive) zodat er geen
-        analytics- of ads-cookies worden geplaatst zonder toestemming.
-        De CookieBanner werkt deze status later bij via
-        gtag('consent', 'update', {...}).
-      */}
-      <Script id="consent-default" strategy="beforeInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('consent', 'default', {
-            'ad_storage': 'denied',
-            'ad_user_data': 'denied',
-            'ad_personalization': 'denied',
-            'analytics_storage': 'denied',
-            'wait_for_update': 500
-          });
-        `}
-      </Script>
+      {/* GTM container — officiële positie: direct kind van <html>, vóór <body> */}
+      <GoogleTagManager gtmId={GTM_ID} />
 
       <body>
+        {/* Consent Mode v2 defaults — binnen <body>, als eerste script */}
+        <Script id="consent-default" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('consent', 'default', {
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied',
+              'analytics_storage': 'denied',
+              'wait_for_update': 500
+            });
+          `}
+        </Script>
+
         <a href="#hoofdinhoud" className="skip-link">
           Direct naar de inhoud
         </a>
@@ -129,9 +105,6 @@ export default function RootLayout({
 
         <StructuredData data={[organizationSchema, websiteSchema]} />
       </body>
-
-      {/* GTM container — laadt async, ná de consent defaults hierboven */}
-      <GoogleTagManager gtmId={GTM_ID} />
     </html>
   );
 }
