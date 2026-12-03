@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { affiliateConfig } from "@/lib/affiliateConfig";
 import { siteConfig } from "@/lib/siteConfig";
+import AffiliateLink from "@/components/ui/AffiliateLink"; // <-- NIEUWE IMPORT
 
 export function Cloud86Banner() {
   return (
@@ -20,7 +21,18 @@ export function Cloud86Banner() {
           </div>
         </div>
         <div className="flex flex-col items-start gap-3 lg:items-end">
-          <a href={affiliateConfig.cloud86.webhostingUrl} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-strong px-6 font-heading text-sm font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Bekijk bij Cloud86<ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          
+          {/* AANGEPAST: AffiliateLink met tracking */}
+          <AffiliateLink 
+            href={affiliateConfig.cloud86.webhostingUrl} 
+            provider="Cloud86"
+            placement="cloud86-banner-cta"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent-strong px-6 font-heading text-sm font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            Bekijk bij Cloud86
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </AffiliateLink>
+          
           <Link href="/cloud86-review/" className="inline-flex min-h-9 items-center text-sm text-white underline decoration-white/40 underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-white">Lees eerst onze review</Link>
         </div>
       </div>
