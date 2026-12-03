@@ -253,8 +253,17 @@ summary::-webkit-details-marker {
 
 .cookie-banner__actions {
   display: flex;
-  gap: 1rem;
+  flex-direction: column; /* Knoppen onder elkaar op mobiel */
+  gap: 0.75rem;
   flex-shrink: 0;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .cookie-banner__actions {
+    flex-direction: row; /* Knoppen naast elkaar op desktop */
+    width: auto;
+  }
 }
 
 .cookie-banner__button {
@@ -266,6 +275,14 @@ summary::-webkit-details-marker {
   cursor: pointer;
   transition: all 0.2s;
   border: none;
+  width: 100%; /* Volle breedte op mobiel */
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .cookie-banner__button {
+    width: auto; /* Krimpen naar inhoud op desktop */
+  }
 }
 
 .cookie-banner__button--accept {
