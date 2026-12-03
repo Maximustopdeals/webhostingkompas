@@ -1,5 +1,6 @@
 import { affiliateConfig } from "@/lib/affiliateConfig";
 import { siteConfig } from "@/lib/siteConfig";
+import AffiliateLink from "@/components/ui/AffiliateLink"; // <-- NIEUWE IMPORT
 
 const packages = [
   { name: "Start", long: "€ 1,95 p/m", longTotal: "€ 70,20 voor 36 maanden", year: "€ 2,95 p/m", yearTotal: "€ 35,40 voor 12 maanden", regular: "€ 3,75 p/m" },
@@ -33,7 +34,20 @@ export function PricingTable() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-3xl text-sm leading-6 text-muted">De introductieprijs geldt voor de eerste looptijd. Cloud86 vermeldt dat pakketten daarna maandelijks opzegbaar zijn. Controleer voor je bestelling altijd de actuele prijzen en voorwaarden op de <a href={affiliateConfig.cloud86.webhostingUrl} target="_blank" rel="sponsored noopener noreferrer" className="font-semibold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-accent">officiële Cloud86-pagina</a>.</p>
+      <p className="mt-4 max-w-3xl text-sm leading-6 text-muted">
+        De introductieprijs geldt voor de eerste looptijd. Cloud86 vermeldt dat pakketten daarna maandelijks opzegbaar zijn. Controleer voor je bestelling altijd de actuele prijzen en voorwaarden op de{" "}
+        
+        {/* AANGEPAST: AffiliateLink met tracking */}
+        <AffiliateLink 
+          href={affiliateConfig.cloud86.webhostingUrl} 
+          provider="Cloud86"
+          placement="pricing-table-text"
+          className="font-semibold text-primary underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          officiële Cloud86-pagina
+        </AffiliateLink>
+        .
+      </p>
     </div>
   );
 }
