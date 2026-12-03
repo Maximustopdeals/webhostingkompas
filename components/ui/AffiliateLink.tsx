@@ -19,6 +19,7 @@ export default function AffiliateLink({
   className,
 }: AffiliateLinkProps) {
   const handleClick = () => {
+    // Stuurt de klik-data naar de DataLayer voor GTM/GA4
     pushEvent("affiliate_click", {
       provider: provider,
       placement: placement,
