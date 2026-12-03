@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "WebhostingKompas",
-  domain: "webhostingkompas.nl",
-  url: "https://webhostingkompas.nl",
+  domain: "www.webhostingkompas.nl", // Aangepast: www toegevoegd
+  url: "https://www.webhostingkompas.nl", // Aangepast: www toegevoegd
   tagline: "De weg naar de juiste webhosting.",
   description:
     "Praktische en transparante informatie over webhosting, WordPress-hosting en hostingproviders voor Nederlandse ondernemers en website-eigenaren.",
