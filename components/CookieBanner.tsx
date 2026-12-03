@@ -35,8 +35,6 @@ export default function CookieBanner() {
 
       if (saved === "accepted" || saved === "functional-only") {
         setConsent(saved);
-        // Herstel de consent-status bij een volgend bezoek, zodat
-        // GTM niet voor altijd op de 'denied' defaults blijft staan.
         updateConsent(saved === "accepted" ? GRANTED : DENIED);
       }
     } catch {
@@ -75,7 +73,6 @@ export default function CookieBanner() {
         return;
       }
 
-      // Intrekken: eerst status naar 'denied', dan GA-cookies wissen.
       updateConsent(DENIED);
       if (consent === "accepted") {
         removeAnalyticsCookies();
@@ -96,48 +93,49 @@ export default function CookieBanner() {
 
   return (
     <div
-      className="cookie-banner"
+      className="cookie-banner fixed bottom-0 left-0 right-0 z-[9999] border-t border-line-strong bg-surface p-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]"
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-description"
     >
-      <div className="cookie-banner__content">
-        <div className="cookie-banner__text">
-          <span className="cookie-banner__eyebrow">Uw privacy</span>
-
-          <h2 id="cookie-banner-title" className="cookie-banner__title">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-3xl">
+          <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
+            Uw privacy
+          </span>
+          <h2
+            id="cookie-banner-title"
+            className="mt-1 font-heading text-xl font-bold text-primary"
+          >
             Uw voorkeuren voor cookies
           </h2>
-
           <p
             id="cookie-banner-description"
-            className="cookie-banner__description"
+            className="mt-2 text-sm leading-relaxed text-foreground"
           >
-            WebhostingKompas gebruikt functionele technieken om de
-            website goed te laten werken. Met uw toestemming gebruiken
-            we daarnaast Google Analytics om het websitegebruik te
-            analyseren en de website te verbeteren. U kunt uw keuze
-            later aanpassen.
+            WebhostingKompas gebruikt functionele technieken om de website goed te laten werken. Met uw toestemming gebruiken we daarnaast Google Analytics om het websitegebruik te analyseren en de website te verbeteren. U kunt uw keuze later aanpassen.
           </p>
-
-          <a className="cookie-banner__link" href="/cookiebeleid/">
+          <a
+            className="mt-2 inline-block text-sm font-semibold text-accent-strong underline underline-offset-4 hover:text-primary"
+            href="/cookiebeleid/"
+          >
             Lees ons cookiebeleid
           </a>
         </div>
 
-        <div className="cookie-banner__actions">
+        {/* AANGEPASTE ACTIES: Gebruik Tailwind classes voor gegarandeerde positie */}
+        <div className="flex w-full shrink-0 flex-col gap-3 md:w-auto md:flex-row">
           <button
             type="button"
-            className="cookie-banner__button cookie-banner__button--accept"
+            className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 py-3 font-heading text-sm font-bold text-white transition-colors hover:bg-secondary md:w-auto"
             onClick={() => saveConsent("accepted")}
           >
             Alles accepteren
           </button>
-
           <button
             type="button"
-            className="cookie-banner__button cookie-banner__button--reject"
+            className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-blue-soft px-6 py-3 font-heading text-sm font-bold text-primary transition-colors hover:bg-line md:w-auto"
             onClick={() => saveConsent("functional-only")}
           >
             Alleen functioneel
