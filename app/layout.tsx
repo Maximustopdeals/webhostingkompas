@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import Script from "next/script";
+import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -7,11 +9,7 @@ import { Footer } from "@/components/layout/Footer";
 import { StructuredData } from "@/components/seo/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
 
-import {
-  organizationSchema,
-  websiteSchema,
-} from "@/lib/structuredData";
-
+import { organizationSchema, websiteSchema } from "@/lib/structuredData";
 import { siteConfig } from "@/lib/siteConfig";
 
 const inter = Inter({
@@ -28,33 +26,20 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-
   title: {
     default: "WebhostingKompas | De weg naar de juiste webhosting",
     template: "%s | WebhostingKompas",
   },
-
   description: siteConfig.description,
-
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.owner, url: siteConfig.ownerUrl }],
   creator: siteConfig.owner,
   publisher: siteConfig.name,
-
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-
-  icons: {
-    icon: "/favicon.svg",
-  },
-
+  formatDetection: { email: false, address: false, telephone: false },
+  icons: { icon: "/favicon.svg" },
   verification: {
     google: "_ZtxQaYJd3nD4pGcRuiCNTA7rwwH2g8EiH3UF4PAPpY",
   },
-
   openGraph: {
     type: "website",
     locale: "nl_NL",
@@ -68,11 +53,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -82,6 +63,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const GTM_ID = "GTM-XXXXXXX"; // ← vervang door jouw container-ID
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -89,6 +72,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl" className={`${inter.variable} ${manrope.variable}`}>
+      {/* 1. Consent Mode v2 defaults — MOET vóór GTM draaien */}
+      <Script id="consent-default" strategy="beforeInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            'ad_storage': 'denied',
+            'ad_user_data': 'denied',
+            'ad_personalization': 'denied',
+            'analytics_storage': 'denied',
+            'wait_for_update': 500
+          });
+        `}
+      </Script>
+
       <body>
         <a href="#hoofdinhoud" className="skip-link">
           Direct naar de inhoud
@@ -96,18 +94,17 @@ export default function RootLayout({
 
         <Navbar />
 
-        <main id="hoofdinhoud">
-          {children}
-        </main>
+        <main id="hoofdinhoud">{children}</main>
 
         <Footer />
 
         <CookieBanner />
 
-        <StructuredData
-          data={[organizationSchema, websiteSchema]}
-        />
+        <StructuredData data={[organizationSchema, websiteSchema]} />
       </body>
+
+      {/* 2. GTM container — laadt async, na de consent defaults */}
+      <GoogleTagManager gtmId={GTM_ID} />
     </html>
   );
 }
