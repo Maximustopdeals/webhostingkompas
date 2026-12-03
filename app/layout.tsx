@@ -32,11 +32,23 @@ export const metadata: Metadata = {
   publisher: siteConfig.name,
   formatDetection: { email: false, address: false, telephone: false },
   icons: { icon: "/favicon.svg" },
+
+  verification: {
+    google: "_ZtxQaYJd3nD4pGcRuiCNTA7rwwH2g8EiH3UF4PAPpY",
+  },
+
   openGraph: {
     type: "website",
     locale: "nl_NL",
     siteName: siteConfig.name,
-    images: [{ url: "/images/og-webhostingkompas.png", width: 1200, height: 630, alt: "WebhostingKompas" }],
+    images: [
+      {
+        url: "/images/og-webhostingkompas.png",
+        width: 1200,
+        height: 630,
+        alt: "WebhostingKompas",
+      },
+    ],
   },
   robots: { index: true, follow: true },
 };
@@ -48,11 +60,15 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="nl" className={`${inter.variable} ${manrope.variable}`}>
       <body>
-        <a href="#hoofdinhoud" className="skip-link">Direct naar de inhoud</a>
+        <a href="#hoofdinhoud" className="skip-link">
+          Direct naar de inhoud
+        </a>
         <Navbar />
         <main id="hoofdinhoud">{children}</main>
         <Footer />
