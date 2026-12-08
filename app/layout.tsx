@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
-import Script from "next/script";
-import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -80,11 +78,6 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-/**
- * Echte GTM-container-ID van WebhostingKompas.
- */
-const GTM_ID = "GTM-PFX2H5HH";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -92,35 +85,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl" className={`${inter.variable} ${manrope.variable}`}>
-      {/*
-        GTM container — direct kind van <html>, vóór <body>.
-        Dit is de positie die de officiële Next.js-documentatie
-        voorschrijft voor <GoogleTagManager>.
-      */}
-      <GoogleTagManager gtmId={GTM_ID} />
-
       <body>
-        {/*
-          Consent Mode v2 — defaults.
-          MOET als eerste script in de body draaien (beforeInteractive),
-          zodat GTM niet al zonder toestemming analytics-cookies plaatst.
-          De CookieBanner werkt deze status later bij via
-          gtag('consent', 'update', {...}) uit lib/analytics.ts.
-        */}
-        <Script id="consent-default" strategy="beforeInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('consent', 'default', {
-              'ad_storage': 'denied',
-              'ad_user_data': 'denied',
-              'ad_personalization': 'denied',
-              'analytics_storage': 'denied',
-              'wait_for_update': 500
-            });
-          `}
-        </Script>
-
         <a href="#hoofdinhoud" className="skip-link">
           Direct naar de inhoud
         </a>

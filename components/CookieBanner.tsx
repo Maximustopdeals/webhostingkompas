@@ -1,48 +1,77 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
 import {
   CONSENT_KEY,
-  removeAnalyticsCookies,
-  updateConsent,
-  type ConsentState,
+  setAnalyticsConsent,
 } from "@/lib/analytics";
 
 type ConsentChoice = "accepted" | "functional-only";
+type ConsentSnapshot = ConsentChoice | null | "loading";
 
-const GRANTED: ConsentState = {
-  analytics_storage: "granted",
-  ad_storage: "denied",
-  ad_user_data: "denied",
-  ad_personalization: "denied",
-};
+const CONSENT_CHANGE_EVENT = "cookie-consent-change";
 
-const DENIED: ConsentState = {
-  analytics_storage: "denied",
-  ad_storage: "denied",
-  ad_user_data: "denied",
-  ad_personalization: "denied",
-};
+let sessionConsent: ConsentChoice | null = null;
+
+function subscribeConsent(callback: () => void) {
+  function handleStorageChange() {
+    sessionConsent = null;
+    callback();
+  }
+
+  window.addEventListener("storage", handleStorageChange);
+  window.addEventListener(CONSENT_CHANGE_EVENT, callback);
+
+  return () => {
+    window.removeEventListener("storage", handleStorageChange);
+    window.removeEventListener(CONSENT_CHANGE_EVENT, callback);
+  };
+}
+
+function getConsentSnapshot(): ConsentChoice | null {
+  if (sessionConsent !== null) {
+    return sessionConsent;
+  }
+
+  try {
+    const saved = window.localStorage.getItem(CONSENT_KEY);
+
+    if (saved === "accepted" || saved === "functional-only") {
+      return saved;
+    }
+  } catch {
+    // Zonder leesbare opslag blijft de standaardtoestemming geweigerd.
+  }
+
+  return null;
+}
+
+function getServerConsentSnapshot(): ConsentSnapshot {
+  return "loading";
+}
 
 export default function CookieBanner() {
-  const [consent, setConsent] = useState<ConsentChoice | null>(null);
-  const [isReady, setIsReady] = useState(false);
+  const consent = useSyncExternalStore(
+    subscribeConsent,
+    getConsentSnapshot,
+    getServerConsentSnapshot
+  );
+
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CONSENT_KEY);
+    if (consent === "loading") return;
 
-      if (saved === "accepted" || saved === "functional-only") {
-        setConsent(saved);
-        updateConsent(saved === "accepted" ? GRANTED : DENIED);
-      }
-    } catch {
-      // Zonder leesbare opslag blijft de standaardtoestemming geweigerd.
-    }
+    setAnalyticsConsent(consent === "accepted");
+  }, [consent]);
 
-    setIsReady(true);
-
+  useEffect(() => {
     function handleOpenSettings() {
       setIsSettingsOpen(true);
     }
@@ -57,32 +86,23 @@ export default function CookieBanner() {
     };
   }, []);
 
-  const saveConsent = useCallback(
-    (choice: ConsentChoice) => {
-      try {
-        window.localStorage.setItem(CONSENT_KEY, choice);
-      } catch {
-        // De keuze geldt in ieder geval voor de huidige sessie.
-      }
+  const saveConsent = useCallback((choice: ConsentChoice) => {
+    sessionConsent = choice;
 
-      setConsent(choice);
-      setIsSettingsOpen(false);
+    try {
+      window.localStorage.setItem(CONSENT_KEY, choice);
+    } catch {
+      // De keuze blijft beschikbaar tijdens de huidige sessie.
+    }
 
-      if (choice === "accepted") {
-        updateConsent(GRANTED);
-        return;
-      }
+    setAnalyticsConsent(choice === "accepted");
 
-      updateConsent(DENIED);
+    window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
 
-      if (consent === "accepted") {
-        removeAnalyticsCookies();
-      }
-    },
-    [consent]
-  );
+    setIsSettingsOpen(false);
+  }, []);
 
-  if (!isReady) {
+  if (consent === "loading") {
     return null;
   }
 
