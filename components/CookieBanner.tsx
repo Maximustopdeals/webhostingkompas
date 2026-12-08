@@ -12,9 +12,9 @@ type ConsentChoice = "accepted" | "functional-only";
 
 const GRANTED: ConsentState = {
   analytics_storage: "granted",
-  ad_storage: "granted",
-  ad_user_data: "granted",
-  ad_personalization: "granted",
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
 };
 
 const DENIED: ConsentState = {
@@ -38,7 +38,7 @@ export default function CookieBanner() {
         updateConsent(saved === "accepted" ? GRANTED : DENIED);
       }
     } catch {
-      // Geen leesbare opslag — defaults blijven 'denied'.
+      // Zonder leesbare opslag blijft de standaardtoestemming geweigerd.
     }
 
     setIsReady(true);
@@ -74,6 +74,7 @@ export default function CookieBanner() {
       }
 
       updateConsent(DENIED);
+
       if (consent === "accepted") {
         removeAnalyticsCookies();
       }
@@ -104,18 +105,25 @@ export default function CookieBanner() {
           <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
             Uw privacy
           </span>
+
           <h2
             id="cookie-banner-title"
             className="mt-1 font-heading text-xl font-bold text-primary"
           >
             Uw voorkeuren voor cookies
           </h2>
+
           <p
             id="cookie-banner-description"
             className="mt-2 text-sm leading-relaxed text-foreground"
           >
-            WebhostingKompas gebruikt functionele technieken om de website goed te laten werken. Met uw toestemming gebruiken we daarnaast Google Analytics om het websitegebruik te analyseren en de website te verbeteren. U kunt uw keuze later aanpassen.
+            WebhostingKompas gebruikt functionele technieken om de website
+            goed te laten werken. Met uw toestemming gebruiken we daarnaast
+            Google Analytics om het websitegebruik te analyseren en de
+            website te verbeteren. We gebruiken uw keuze niet voor
+            advertentiepersonalisatie. U kunt uw keuze later aanpassen.
           </p>
+
           <a
             className="mt-2 inline-block text-sm font-semibold text-accent-strong underline underline-offset-4 hover:text-primary"
             href="/cookiebeleid/"
@@ -124,15 +132,15 @@ export default function CookieBanner() {
           </a>
         </div>
 
-        {/* AANGEPASTE ACTIES: Gebruik Tailwind classes voor gegarandeerde positie */}
         <div className="flex w-full shrink-0 flex-col gap-3 md:w-auto md:flex-row">
           <button
             type="button"
             className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 py-3 font-heading text-sm font-bold text-white transition-colors hover:bg-secondary md:w-auto"
             onClick={() => saveConsent("accepted")}
           >
-            Alles accepteren
+            Analytics accepteren
           </button>
+
           <button
             type="button"
             className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-blue-soft px-6 py-3 font-heading text-sm font-bold text-primary transition-colors hover:bg-line md:w-auto"

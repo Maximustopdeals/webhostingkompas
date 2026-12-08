@@ -9,37 +9,52 @@ export const CONSENT_KEY = "webhostingkompas-consent";
 export const COOKIE_DOMAIN = "webhostingkompas.nl";
 
 /**
- * Push naar de DataLayer in de vorm die GA4/GTM verwacht.
- * We pushen de 'arguments' (wat een array-achtig object is) 
- * in plaats van een gewone array, zodat GTM het correct kan verwerken.
+ * Stuurt een Google Tag / Consent Mode-opdracht naar de dataLayer.
  */
-export function gtag(...args: unknown[]) {
+export function gtag(...args: unknown[]): void {
   if (typeof window === "undefined") return;
+
   window.dataLayer = window.dataLayer || [];
-  // De officiële Google-methode: push het array-achtige object
   window.dataLayer.push(args as unknown as Object);
 }
 
-export function updateConsent(state: Partial<ConsentState>) {
+/**
+ * Werkt de toestemmingsstatus bij.
+ */
+export function updateConsent(state: Partial<ConsentState>): void {
   gtag("consent", "update", state);
 }
 
+/**
+ * Stuurt een aangepaste gebeurtenis naar Google Tag Manager.
+ */
 export function pushEvent(
   event: string,
   params: Record<string, unknown> = {}
-) {
+): void {
   if (typeof window === "undefined") return;
+
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event, ...params });
+
+  window.dataLayer.push({
+    event,
+    ...params,
+  });
 }
 
-export function removeAnalyticsCookies() {
+/**
+ * Verwijdert bestaande Google Analytics-cookies
+ * wanneer Analytics-toestemming wordt ingetrokken.
+ */
+export function removeAnalyticsCookies(): void {
   if (typeof document === "undefined") return;
 
   const cookieNames = document.cookie
     .split(";")
     .map((cookie) => cookie.trim().split("=")[0])
-    .filter((name) => /^(_ga($|_)|_gid$|_gat($|_)|_gac_)/.test(name));
+    .filter((name) =>
+      /^(_ga($|_)|_gid$|_gat($|_)|_gac_)/.test(name)
+    );
 
   const hostname = window.location.hostname;
 
@@ -49,13 +64,3 @@ export function removeAnalyticsCookies() {
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${COOKIE_DOMAIN}; SameSite=Lax`;
   }
 }
-
-export const affiliateConfig = {
-  cloud86: {
-    name: "Cloud86",
-    url: "https://cloud86.io/#a_aid=604b59a63bfce",
-    webhostingUrl: "https://cloud86.io/#a_aid=604b59a63bfce",
-    disclosure:
-      "WebhostingKompas heeft een commerciële samenwerking met Cloud86. Wanneer je via onze link een pakket afsluit, kunnen wij een vergoeding ontvangen. Jij betaalt daardoor niet extra.",
-  },
-} as const;

@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { pushEvent } from "@/lib/analytics";
 
 type AffiliateLinkProps = {
@@ -18,14 +18,13 @@ export default function AffiliateLink({
   children,
   className,
 }: AffiliateLinkProps) {
-  const handleClick = () => {
-    // Stuurt de klik-data naar de DataLayer voor GTM/GA4
+  function handleClick() {
     pushEvent("affiliate_click", {
-      provider: provider,
-      placement: placement,
+      provider,
+      placement,
       link_url: href,
     });
-  };
+  }
 
   return (
     <a
